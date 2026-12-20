@@ -133,7 +133,7 @@ h1{color:var(--vang);text-shadow:0 4px 0 #b02a5b}
     <select id="soBan"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select> bạn</label>
   </div>
   <div class="dong">
-   <button class="lon phu" id="btnMau">Dùng danh sách mẫu</button>
+   <button class="lon phu" id="btnFile">📎 Danh sách lớp</button><input type="file" id="fileDS" accept=".xlsx,.csv,.txt" hidden>
    <button class="lon xanh" id="btnBD">▶ Bắt đầu chơi</button>
   </div>
   <div class="sub" style="color:#4a6078;margin-top:8px;font-weight:600">Danh sách lưu trên máy này, lần sau mở lại vẫn còn. Máy chưa có giọng Việt thì tên được gửi tới Google để đọc; thầy cô có thể tắt đọc tên.</div>
@@ -241,7 +241,78 @@ function boc(){
 }
 
 $('btnBD').onclick=batDau;
-$('btnMau').onclick=()=>{$('dsText').value=MAU.join('\n')};
+/* đọc file danh sách lớp: .xlsx, .csv, .txt */
+async function moZip(buf){
+  const d=new DataView(buf),u=new Uint8Array(buf);let e=u.length-22;
+  while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw new Error('zip');
+  let o=d.getUint32(e+16,true);const f={};
+  for(let i=d.getUint16(e+10,true);i>0;i--){
+    const cach=d.getUint16(o+10,true),dai=d.getUint32(o+20,true),n=d.getUint16(o+28,true),lh=d.getUint32(o+42,true);
+    const ten=new TextDecoder().decode(u.subarray(o+46,o+46+n));
+    const bd=lh+30+d.getUint16(lh+26,true)+d.getUint16(lh+28,true);
+    f[ten]={cach,du:u.subarray(bd,bd+dai)};
+    o+=46+n+d.getUint16(o+30,true)+d.getUint16(o+32,true);
+  }
+  return async ten=>{const x=f[ten];if(!x)return null;
+    const t=x.cach===0?new Blob([x.du]):await new Response(new Blob([x.du]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+    return new DOMParser().parseFromString(await t.text(),'application/xml')};
+}
+async function bangXlsx(buf){
+  const doc=await moZip(buf);
+  const ss=await doc('xl/sharedStrings.xml');
+  const chu=ss?[...ss.getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].filter(t=>t.parentNode.nodeName!=='rPh').map(t=>t.textContent).join('')):[];
+  const sh=await doc('xl/worksheets/sheet1.xml');
+  if(!sh)throw new Error('sheet');
+  return [...sh.getElementsByTagName('row')].map(r=>{const hang=[];[...r.getElementsByTagName('c')].forEach((c,k)=>{
+    const m=(c.getAttribute('r')||'').match(/^[A-Z]+/);const cot=m?[...m[0]].reduce((a,x)=>a*26+x.charCodeAt(0)-64,0)-1:k;
+    const kieu=c.getAttribute('t'),v=c.getElementsByTagName('v')[0];
+    hang[cot]=kieu==='inlineStr'?c.textContent:v?(kieu==='s'?chu[+v.textContent]:v.textContent):'';
+  });return hang});
+}
+/* tìm cột họ tên trong bảng; nhận cả kiểu tách cột "Họ và đệm" + "Tên" */
+function tenTuBang(bang){
+  const gon=x=>String(x||'').normalize('NFC').toLowerCase().replace(/\s+/g,' ').trim();
+  const laTen=x=>/^[\p{L}\p{M}'. -]{2,50}$/u.test(String(x||'').trim());
+  for(let i=0;i<Math.min(bang.length,15);i++){
+    const h=Array.from(bang[i]||[],gon);
+    const day=h.findIndex(x=>/^(họ và tên|họ tên|họ, tên|tên học sinh|học sinh)( |$)/.test(x)&&!/đệm|lót/.test(x));
+    const dem=h.findIndex(x=>/^họ( và)?( tên)? (đệm|lót)|^họ$/.test(x)),ten=h.findIndex(x=>x==='tên');
+    const sau=bang.slice(i+1);
+    const ghep=(a,b)=>sau.map(r=>((r[a]||'')+' '+(r[b]||'')).trim()).filter(x=>laTen(x)&&x.includes(' '));
+    if(dem>=0&&ten>=0){const l=ghep(dem,ten);if(l.length)return l}
+    if(day>=0){
+      /* ô "Họ và tên" gộp 2 cột: tên nằm ở cột kế bên không có tiêu đề */
+      const l=sau.map(r=>((r[day]||'')+(!h[day+1]&&laTen(r[day+1])?' '+r[day+1]:'')).trim()).filter(laTen);
+      if(l.length)return l}
+  }
+  let tot=[];const soCot=Math.max(0,...bang.map(r=>r.length));
+  for(let c=0;c<soCot;c++){const l=bang.map(r=>String(r[c]||'').trim()).filter(x=>laTen(x)&&x.includes(' '));if(l.length>tot.length)tot=l}
+  return tot;
+}
+async function docFile(file){
+  const duoi=file.name.toLowerCase().split('.').pop();
+  let ds;
+  if(duoi==='xlsx')ds=tenTuBang(await bangXlsx(await file.arrayBuffer()));
+  else if(duoi==='csv'||duoi==='txt'){
+    const b=await file.arrayBuffer();let t=new TextDecoder('utf-8').decode(b);
+    if(b.byteLength>1&&new Uint8Array(b)[0]===255)t=new TextDecoder('utf-16le').decode(b);
+    const dong=t.replace(/^\uFEFF/,'').split(/\r?\n/);
+    ds=dong.some(d=>/[,;\t]/.test(d))?tenTuBang(dong.map(d=>d.split(/[,;\t]/).map(x=>x.replace(/^"|"$/g,'')))):tachDS(t);
+    if(!ds.length)ds=tachDS(t);
+  }else throw new Error('loai');
+  return ds;
+}
+$('btnFile').onclick=()=>$('fileDS').click();
+$('fileDS').onchange=async()=>{
+  const f=$('fileDS').files[0];if(!f)return;
+  try{
+    const ds=await docFile(f);
+    if(!ds.length){$('bao').textContent='Chưa thấy tên học sinh trong file. Thầy cô chép tên rồi dán vào ô nhé.';return}
+    $('dsText').value=ds.join('\n');$('bao').textContent='Đã lấy '+ds.length+' bạn. Thầy cô xem lại rồi bấm Bắt đầu chơi.';
+  }catch(e){$('bao').textContent='File này chưa đọc được. Thầy cô dùng file Excel .xlsx, hoặc chép tên rồi dán vào ô nhé.'}
+  finally{$('fileDS').value=''}
+};
 $('qua').onclick=boc;
 $('btnLai').onclick=goiLai;
 $('btnTuDau').onclick=goiLai;
