@@ -113,6 +113,7 @@ h1{color:var(--vang);text-shadow:0 4px 0 #b02a5b}
 .moi{font-size:max(20px,calc(var(--u)*4));text-align:center;min-height:1.4em;color:var(--vang)}
 .da{background:#0d3d2acc}.da h3{color:#eafff3}
 #hetgio{background:#0d3d2acc}
+.chonSo{text-align:center;margin:6px 0 2px;color:#fff}.chonSo b{display:block;font-size:18px;margin-bottom:6px}.chonSo div{display:flex;justify-content:center;gap:8px}.chonSo button{width:44px;height:44px;min-width:0;padding:0;margin:0;box-shadow:none;border-radius:50%;border:3px solid #fff;background:rgba(255,255,255,.15);color:#fff;font:800 22px inherit;font-family:inherit;cursor:pointer}.chonSo button.chon{background:#ffd23f;border-color:#ffd23f;color:#123;transform:scale(1.12)}
 </style>
 </head>
 <body>
@@ -145,6 +146,7 @@ h1{color:var(--vang);text-shadow:0 4px 0 #b02a5b}
  <div id="choi" hidden>
     <div class="sub">Chạm vào hộp quà. Ai sẽ là người may mắn?</div>
   <div class="con" id="con"></div>
+  <div class="chonSo"><b>Mời mấy bạn?</b><div><button type="button" data-so="1">1</button><button type="button" data-so="2">2</button><button type="button" data-so="3">3</button><button type="button" data-so="4">4</button><button type="button" data-so="5">5</button></div></div>
   <button class="quaBox" id="qua" aria-label="Mở hộp quà gọi tên"><span class="sk"><span class="hao"></span><span class="bong3"></span><span class="khoi"><span class="than"><span class="m sau"></span><span class="m day"></span><span class="m trai"></span><span class="m phai"></span><span class="m truoc"></span></span><span class="nap3"><span class="m sau"></span><span class="m trai"></span><span class="m phai"></span><span class="m truoc"></span><span class="m tren"></span><span class="no a"><svg viewBox="0 0 200 110"><defs><linearGradient id="v" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3bf"/><stop offset="1" stop-color="#f59f00"/></linearGradient></defs><path d="M98 104C60 92 8 72 24 36C40 8 90 56 100 102Z M102 104C140 92 192 72 176 36C160 8 110 56 100 102Z" fill="url(#v)" stroke="#e8890c" stroke-width="4"/><path d="M86 90C66 80 34 66 40 46C50 34 78 64 86 90Z M114 90C134 80 166 66 160 46C150 34 122 64 114 90Z" fill="#d9820a"/><ellipse cx="100" cy="98" rx="18" ry="12" fill="url(#v)" stroke="#e8890c" stroke-width="4"/></svg></span><span class="no b"><svg viewBox="0 0 200 110"><defs><linearGradient id="v" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3bf"/><stop offset="1" stop-color="#f59f00"/></linearGradient></defs><path d="M98 104C60 92 8 72 24 36C40 8 90 56 100 102Z M102 104C140 92 192 72 176 36C160 8 110 56 100 102Z" fill="url(#v)" stroke="#e8890c" stroke-width="4"/><path d="M86 90C66 80 34 66 40 46C50 34 78 64 86 90Z M114 90C134 80 166 66 160 46C150 34 122 64 114 90Z" fill="#d9820a"/><ellipse cx="100" cy="98" rx="18" ry="12" fill="url(#v)" stroke="#e8890c" stroke-width="4"/></svg></span></span></span></span></button>
   <div id="ten" aria-live="polite"></div>
   <div class="moi" id="moi"></div>
@@ -242,6 +244,9 @@ function boc(){
   },1500);
 }
 
+const veSo=()=>document.querySelectorAll('.chonSo button').forEach(b=>b.classList.toggle('chon',b.dataset.so===$('soBan').value));
+document.querySelectorAll('.chonSo button').forEach(b=>b.onclick=()=>{$('soBan').value=b.dataset.so;veSo()});
+$('soBan').onchange=veSo;veSo();
 $('btnBD').onclick=batDau;
 /* đọc file danh sách lớp: .xlsx, .csv, .txt */
 async function moZip(buf){
