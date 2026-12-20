@@ -124,7 +124,9 @@ h1{color:var(--vang);text-shadow:0 4px 0 #b02a5b}
 
  <!-- Màn nhập danh sách -->
  <div id="nhap" class="hop">
-  <label for="dsText">Thầy cô dán danh sách học sinh vào đây (mỗi bạn một dòng, hoặc cách nhau bằng dấu phẩy):</label>
+  <label for="dsText">Đính kèm file danh sách lớp, hoặc dán tên vào ô (mỗi bạn một dòng):</label>
+  <div style="text-align:center;margin:4px 0 14px"><button class="lon" id="btnFile">📎 Danh sách lớp</button><div style="font-size:15px;font-weight:700;color:#4a6078;margin-top:12px">Nhận file Excel, Word</div></div>
+  <input type="file" id="fileDS" accept=".xlsx,.docx,.csv,.txt" hidden>
   <textarea id="dsText" placeholder="Nguyễn Minh An&#10;Trần Bảo Ngọc&#10;Lê Gia Huy&#10;..."></textarea>
   <div class="bao" id="bao"></div>
   <div class="dong">
@@ -133,7 +135,7 @@ h1{color:var(--vang);text-shadow:0 4px 0 #b02a5b}
     <select id="soBan"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select> bạn</label>
   </div>
   <div class="dong">
-   <button class="lon phu" id="btnFile">📎 Danh sách lớp</button><input type="file" id="fileDS" accept=".xlsx,.csv,.txt" hidden>
+   
    <button class="lon xanh" id="btnBD">▶ Bắt đầu chơi</button>
   </div>
   <div class="sub" style="color:#4a6078;margin-top:8px;font-weight:600">Danh sách lưu trên máy này, lần sau mở lại vẫn còn. Máy chưa có giọng Việt thì tên được gửi tới Google để đọc; thầy cô có thể tắt đọc tên.</div>
@@ -300,6 +302,13 @@ async function docFile(file){
     const dong=t.replace(/^\uFEFF/,'').split(/\r?\n/);
     ds=dong.some(d=>/[,;\t]/.test(d))?tenTuBang(dong.map(d=>d.split(/[,;\t]/).map(x=>x.replace(/^"|"$/g,'')))):tachDS(t);
     if(!ds.length)ds=tachDS(t);
+  }else if(duoi==='docx'){
+    const doc=await (await moZip(await file.arrayBuffer()))('word/document.xml');
+    if(!doc)throw new Error('word');
+    const chuCua=x=>[...x.getElementsByTagName('w:t')].map(t=>t.textContent).join('').trim();
+    const bang=[...doc.getElementsByTagName('w:tr')].map(r=>[...r.getElementsByTagName('w:tc')].map(chuCua));
+    if(bang.length)ds=tenTuBang(bang);
+    else ds=tachDS([...doc.getElementsByTagName('w:p')].map(chuCua).join('\n')).filter(x=>/^[\p{L}\p{M}'. -]{2,50}$/u.test(x)&&!/danh sách|trường|^lớp|năm học|giáo viên/i.test(x));
   }else throw new Error('loai');
   return ds;
 }
@@ -310,7 +319,7 @@ $('fileDS').onchange=async()=>{
     const ds=await docFile(f);
     if(!ds.length){$('bao').textContent='Chưa thấy tên học sinh trong file. Thầy cô chép tên rồi dán vào ô nhé.';return}
     $('dsText').value=ds.join('\n');$('bao').textContent='Đã lấy '+ds.length+' bạn. Thầy cô xem lại rồi bấm Bắt đầu chơi.';
-  }catch(e){$('bao').textContent='File này chưa đọc được. Thầy cô dùng file Excel .xlsx, hoặc chép tên rồi dán vào ô nhé.'}
+  }catch(e){$('bao').textContent='File này chưa đọc được. Thầy cô dùng file Excel .xlsx, Word .docx, hoặc chép tên rồi dán vào ô nhé.'}
   finally{$('fileDS').value=''}
 };
 $('qua').onclick=boc;
