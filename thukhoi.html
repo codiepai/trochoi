@@ -231,8 +231,7 @@ $('nv').innerHTML='🤖';$('dich').innerHTML='🦁';
 const THU=[["con hươu", "🦌", [[1, 0, 1, 3, "#c98a4b"], [4.2, 0, 1, 3, "#c98a4b"], [1, 3, 4.2, 2, "#ffd43b"], [0, 4, 1, 1, "#c98a4b"], [4.2, 5, 1, 2.2, "#ffd43b"], [4.2, 7.2, 2.4, 1.6, "#ffd43b"], [4.2, 8.8, 0.8, 0.8, "#c98a4b"], [5.8, 8.8, 0.8, 0.8, "#c98a4b"]], [5.9, 8.2]], ["con chó", "🐶", [[1, 0, 1, 1, "#c98a4b"], [3.8, 0, 1, 1, "#c98a4b"], [1, 1, 3.8, 2, "#ffd43b"], [0, 2, 1, 0.6, "#c98a4b"], [3.6, 3, 2.2, 2.2, "#ffd43b"], [3.6, 5.2, 0.7, 1.3, "#c98a4b"], [5.1, 5.2, 0.7, 1.3, "#c98a4b"], [5.8, 3.4, 0.8, 0.8, "#adb5bd"]], [5, 4.4]], ["con cá", "🐠", [[2, 1, 4, 2.6, "#74c0fc"], [6, 1.3, 2, 2, "#74c0fc"], [1, 1, 1, 1, "#ffd43b"], [1, 2.6, 1, 1, "#ffd43b"], [3, 3.6, 2.2, 0.8, "#ff8787"], [3, 0.2, 2.2, 0.8, "#ff8787"]], [7.3, 2.7]], ["con mèo", "🐱", [[1.2, 0, 1, 1, "#f1f3f5"], [3.6, 0, 1, 1, "#f1f3f5"], [1, 1, 3.6, 2, "#adb5bd"], [0, 1.6, 1, 2.6, "#adb5bd"], [2.6, 3, 2.2, 2.2, "#f1f3f5"], [2.6, 5.2, 0.8, 0.8, "#faa2c1"], [4, 5.2, 0.8, 0.8, "#faa2c1"]], [4, 4.4]], ["con voi", "🐘", [[1, 0, 1.2, 2, "#adb5bd"], [3.8, 0, 1.2, 2, "#adb5bd"], [1, 2, 4, 3, "#74c0fc"], [0, 3, 1, 0.6, "#adb5bd"], [5, 3, 2.2, 2.2, "#74c0fc"], [7.2, 1, 0.8, 3.8, "#adb5bd"]], [6.2, 4.4]], ["con thỏ", "🐰", [[0.8, 0, 1, 1, "#faa2c1"], [3, 0, 1, 1, "#faa2c1"], [0.8, 1, 3.2, 3.2, "#f1f3f5"], [0, 1.6, 0.8, 0.8, "#faa2c1"], [1.3, 4.2, 2.2, 2.2, "#f1f3f5"], [1.3, 6.4, 0.7, 2, "#faa2c1"], [2.8, 6.4, 0.7, 2, "#faa2c1"]], [2.8, 5.6]], ["con gà", "🐔", [[2.1, 0, 0.6, 1.2, "#c98a4b"], [3.5, 0, 0.6, 1.2, "#c98a4b"], [1.4, 1.2, 3.2, 3.2, "#ffd43b"], [0.4, 2.6, 1, 1.8, "#ff8787"], [3, 4.4, 1.8, 1.8, "#ffd43b"], [4.8, 4.9, 0.7, 0.7, "#c98a4b"], [3.4, 6.2, 0.8, 0.8, "#ff8787"]], [4, 5.6]], ["bạn rô-bốt", "🤖", [[1.5, 0, 0.8, 2, "#adb5bd"], [3.2, 0, 0.8, 2, "#adb5bd"], [1, 2, 3.5, 2.6, "#74c0fc"], [0.2, 2.4, 0.8, 2, "#adb5bd"], [4.5, 2.4, 0.8, 2, "#adb5bd"], [1.7, 4.6, 2.1, 2.1, "#8ce99a"], [2.4, 6.7, 0.7, 0.7, "#ff8787"]], [2.3, 5.8]]];
 const SO=['không','một','hai','ba','bốn','năm','sáu','bảy','tám','chín','mười'];
 const LOAI={lp:{ten:'khối lập phương',meo:'Khối lập phương: mặt trước là hình vuông, bốn cạnh dài bằng nhau.'},
- hcn:{ten:'khối hộp chữ nhật',meo:'Khối hộp chữ nhật: mặt trước dài hơn hoặc cao hơn, không vuông.'},
- tat:{ten:'khối',meo:'Đếm tất cả: đi từ dưới lên, từ trái sang phải, không bỏ sót khối nào.'}};
+ hcn:{ten:'khối hộp chữ nhật',meo:'Khối hộp chữ nhật: mặt trước dài hơn hoặc cao hơn, không vuông.'}};
 const loaiCua=k=>k[2]===k[3]?'lp':'hcn';
 /* thu tu dem: tu duoi len, tu trai sang phai */
 const thuTu=t=>t[2].map((k,n)=>n).sort((a,b)=>(t[2][a][1]-t[2][b][1])||(t[2][a][0]-t[2][b][0]));
@@ -252,7 +251,7 @@ function chamKhoi(g){if(khoa)return;const j=cham.findIndex(c=>c[0]===g);if(j>=0)
  g.classList.add('sang');cham.push([g,ghiSo(g,cham.length+1)]);bip('dung');noi(SO[cham.length])}
 /* dem mau: lam mo khoi khong can dem, chi tung khoi va doc so */
 async function demMau(){const q=ds[i];xoaSo();const tt=++lanMau,cau_=i;const gs=[...$('bang').querySelectorAll('.kh')];
- const can=gs.filter(g=>q.loai==='tat'||loaiCua(q.thu[2][+g.dataset.n])===q.loai);gs.forEach(g=>{if(!can.includes(g))g.classList.add('mo')});
+ const can=gs.filter(g=>loaiCua(q.thu[2][+g.dataset.n])===q.loai);gs.forEach(g=>{if(!can.includes(g))g.classList.add('mo')});
  noi('Mình cùng đếm nhé');await cho(1500);
  for(let n=0;n<can.length;n++){if(tt!==lanMau||cau_!==i)return;can[n].classList.add('sang');ghiSo(can[n],n+1);bip('dung');noi(SO[n+1]);await cho(1000)}
  if(tt===lanMau&&cau_===i)$('goiy').textContent='Đếm được '+can.length+' '+LOAI[q.loai].ten+'. Con chọn số '+can.length+' nhé!'}
@@ -265,8 +264,8 @@ cau=function(){cau1();const q=ds[i];lanMau++;cham=[];
  /* tra loi sai thi may dem mau cho be xem */
  [...$('tl').children].forEach(b=>{const cu=b.onclick;b.onclick=()=>{if(khoa)return;const sai_=+b.textContent!==q.dap;cu();if(sai_)demMau()}});
  $('goiy').textContent='Chạm vào từng khối để đánh số, rồi chọn đáp án. Câu '+(i+1)+'/'+ds.length+'.'};
-function cauThu(t,loai){const n=loai==='tat'?t[2].length:t[2].filter(k=>loaiCua(k)===loai).length;
- return {h:loai==='tat'?cap(t[0])+' có tất cả mấy khối?':cap(t[0])+' có mấy '+LOAI[loai].ten+'?',k:'so',dap:n,loai:loai,thu:t,ve:veThu(t)+'<div class="meo">'+LOAI[loai].meo+'</div>'}}
+function cauThu(t,loai){const n=t[2].filter(k=>loaiCua(k)===loai).length;
+ return {h:cap(t[0])+' có mấy '+LOAI[loai].ten+'?',k:'so',dap:n,loai:loai,thu:t,ve:veThu(t)+'<div class="meo">'+LOAI[loai].meo+'</div>'}}
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const TRAM=[0,1,2,3,4].map(n=>({ten:'Chuồng '+(n+1),tao:()=>{if(n===0)chon=moi('thu',THU,5);const t=chon[n];return [cauThu(t,'lp'),cauThu(t,'hcn')]}}));
 let chon=[];
