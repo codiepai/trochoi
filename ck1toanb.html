@@ -242,7 +242,7 @@ const DO=[['Lan có A quả cam, mẹ cho thêm B quả. Lan có tất cả mấ
  ['Có A bạn đang chơi, thêm B bạn chạy tới. Có tất cả mấy bạn?',1],['Hà gấp được A con hạc, rồi gấp thêm B con. Hà có mấy con?',1],['Dưới ao có A con vịt, thêm B con bơi xuống. Có mấy con vịt?',1],['Tổ một trồng A cây, tổ hai trồng B cây. Cả hai tổ trồng mấy cây?',1],
  ['Mẹ có A quả trứng, mẹ dùng B quả. Mẹ còn mấy quả?',0],['Bé có A quả bóng, bay mất B quả. Bé còn mấy quả?',0],['Trên đĩa có A cái bánh, bé ăn B cái. Còn lại mấy cái?',0],['Có A con gà ngoài sân, B con vào chuồng. Ngoài sân còn mấy con?',0],
  ['Tú có A que kẹo, cho em B que. Tú còn mấy que?',0],['Trên xe có A người, xuống B người. Trên xe còn mấy người?',0],['Lọ có A bông hoa, B bông bị héo bỏ đi. Lọ còn mấy bông?',0],['An có A tờ giấy màu, An dùng B tờ. An còn mấy tờ?',0]];
-function doVui(d){const cong=d[1],a=cong?ngau(2,7):ngau(4,10),b=cong?ngau(1,10-a):ngau(1,a-1);return {h:d[0].replace('A',a).replace('B',b),k:'so',dap:cong?a+b:a-b}}
+function doVui(d){const cong=d[1],a=cong?ngau(2,7):ngau(4,10),b=cong?ngau(1,10-a):ngau(1,a-1);return {h:d[0].replace(' A ',' '+a+' ').replace(' B ',' '+b+' '),k:'so',dap:cong?a+b:a-b}}
 /* cua 4: xep phep tinh theo tranh */
 function xepPhep(cong){const e=lay(VAT,1)[0],a=cong?ngau(2,6):ngau(5,9),b=cong?ngau(1,Math.min(4,10-a)):ngau(1,4);let s='';
  if(cong)s='<span>'+e.repeat(a)+'</span><span style="font-size:1em">thêm</span><span>'+e.repeat(b)+'</span>';else{for(let x=0;x<a;x++)s+=x<a-b?'<span>'+e+'</span>':'<span class="gach">'+e+'</span>';s='<div class="dayvat">'+s+'</div>'}
