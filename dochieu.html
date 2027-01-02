@@ -117,6 +117,9 @@ body{background:linear-gradient(#d0ebff,#fff9db) fixed}
 .cot{display:grid;grid-template-columns:1fr 1.5fr;gap:12px;width:min(96vw,900px)}
 .cot button{border:4px solid #4dabf7;border-radius:18px;background:#fff;color:#1c3d7a;font:800 max(20px,calc(var(--u)*3))/1.3 inherit;font-family:inherit;padding:10px 8px;cursor:pointer}
 .cot button:nth-child(even){border-color:#9775fa}.cot button.chon{background:#fff3bf;border-color:#f59f00}.cot button.dung{background:#d3f9d8;border-color:#2f9e44;color:#2b8a3e}
+.cot button.dung.m0{background:#b2f2bb;border-color:#2b8a3e;color:#14532d}
+.cot button.dung.m1{background:#ffd8a8;border-color:#e8590c;color:#7c2d12}
+.cot button.dung.m2{background:#fcc2d7;border-color:#c2255c;color:#831843}
 @media (max-width:699px){#tram span:not(.nay){display:none}.hoi{font-size:19px!important}.loa{width:44px;height:44px;font-size:20px}}
 @media (max-height:700px){h1{display:none}}
 
@@ -258,7 +261,7 @@ cau=function(){cau1();const q=ds[i],bg=$('bang'),b=q.bai;
   A.forEach(x=>x.onclick=()=>{if(khoa||x.classList.contains('dung'))return;A.forEach(y=>y.classList.remove('chon'));x.classList.add('chon');dang=x;noi(x.dataset.a)});
   B.forEach(x=>x.onclick=()=>{if(khoa||x.classList.contains('dung'))return;if(!dang){$('goiy').textContent='Con chạm ô bên trái trước, rồi chạm ô bên phải.';return}
    if(x.dataset.b!==dang.dataset.a)return hong(x,'Chưa khớp. Đọc lại bài rồi nối nhé!');
-   x.classList.add('dung');dang.classList.remove('chon');dang.classList.add('dung');bip('dung');const c=q.cap.find(c=>c[0]===x.dataset.b);dang=null;
+   x.classList.add('dung','m'+so);dang.classList.remove('chon');dang.classList.add('dung','m'+so);bip('dung');const c=q.cap.find(c=>c[0]===x.dataset.b);dang=null;
    if(++so>=q.cap.length){q.doc=c[0]+' '+c[1];xongCau(d)}else noi(c[0]+' '+c[1])})}
  else if(q.k==='thich'){$('tl').className='tl y';$('tl').innerHTML=q.y.map(y=>'<button>'+y[0]+' '+y[1]+'</button>').join('');
   [...$('tl').children].forEach((x,k)=>x.onclick=()=>{if(khoa)return;x.classList.add('dung');q.dap=q.y[k][2];q.doc=q.y[k][2];xongCau(x)})}};
